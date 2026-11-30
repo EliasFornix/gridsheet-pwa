@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#107c41" />
+  <title>Mini-Sheet PWA - Foglio di Calcolo</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- 1. Barra Superiore Verde stile Excel -->
+  <header class="excel-topbar">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-file-earmark-spreadsheet-fill fs-5"></i>
+      <span class="fw-semibold">Cartella1 - Mini-Sheet</span>
+      <span id="offline-badge" class="badge bg-warning text-dark ms-2 d-none">Offline</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span id="status-msg" class="small text-white-50 d-none d-md-inline">Pronto</span>
+      <button id="btn-install" class="btn btn-sm btn-warning fw-bold py-0 px-2 d-none">Installa App</button>
+    </div>
+  </header>
+
+  <!-- 2. Ribbon Comandi Generali dell'App -->
+  <section class="excel-ribbon">
+    <!-- Cronologia -->
+    <div class="ribbon-group">
+      <div class="ribbon-buttons">
+        <button type="button" class="btn-tool" id="btn-undo" title="Annulla (Ctrl+Z)">
+          <i class="bi bi-arrow-counterclockwise"></i><span>Annulla</span>
+        </button>
+        <button type="button" class="btn-tool" id="btn-redo" title="Ripristina (Ctrl+Y)">
+          <i class="bi bi-arrow-clockwise"></i><span>Ripristina</span>
+        </button>
+      </div>
+      <div class="ribbon-label">Cronologia</div>
+    </div>
+
+    <!-- Appunti -->
+    <div class="ribbon-group">
+      <div class="ribbon-buttons">
+        <button type="button" class="btn-tool" id="btn-cut" title="Taglia (Ctrl+X)">
+          <i class="bi bi-scissors"></i><span>Taglia</span>
+        </button>
+        <button type="button" class="btn-tool" id="btn-copy" title="Copia (Ctrl+C)">
+          <i class="bi bi-files"></i><span>Copia</span>
+        </button>
+        <button type="button" class="btn-tool" id="btn-paste" title="Incolla (Ctrl+V)">
+          <i class="bi bi-clipboard-check"></i><span>Incolla</span>
+        </button>
+      </div>
+      <div class="ribbon-label">Appunti</div>
+    </div>
+
+    <!-- Carattere -->
+    <div class="ribbon-group">
+      <div class="ribbon-buttons">
+        <button type="button" class="btn-icon fw-bold" id="btn-bold" title="Grassetto (Ctrl+B)">G</button>
+        <button type="button" class="btn-icon fst-italic" id="btn-italic" title="Corsivo (Ctrl+I)">C</button>
+        <button type="button" class="btn-icon text-decoration-underline" id="btn-underline" title="Sottolineato (Ctrl+U)">S</button>
+        <label class="btn-icon mb-0" title="Colore Sfondo Cella">
+          <i class="bi bi-paint-bucket text-warning"></i>
+          <input type="color" id="input-bg-color" value="#fff2cc" class="visually-hidden" />
+        </label>
+        <label class="btn-icon mb-0" title="Colore Testo">
+          <i class="bi bi-fonts text-danger fw-bold"></i>
+          <input type="color" id="input-text-color" value="#d13438" class="visually-hidden" />
+        </label>
+      </div>
+      <div class="ribbon-label">Carattere</div>
+    </div>
+
+    <!-- Allineamento e Numeri -->
+    <div class="ribbon-group">
+      <div class="ribbon-buttons">
+        <button type="button" class="btn-icon" id="btn-align-left" title="Allinea a sinistra"><i class="bi bi-text-left"></i></button>
+        <button type="button" class="btn-icon" id="btn-align-center" title="Centra"><i class="bi bi-text-center"></i></button>
+        <button type="button" class="btn-icon" id="btn-align-right" title="Allinea a destra"><i class="bi bi-text-right"></i></button>
+        <button type="button" class="btn-icon fw-semibold" id="btn-fmt-currency" title="Formato Euro (€)">€</button>
+        <button type="button" class="btn-icon fw-semibold" id="btn-fmt-percent" title="Formato Percentuale (%)">%</button>
+      </div>
+      <div class="ribbon-label">Formato</div>
+    </div>
+
+    <!-- Celle e Griglia -->
+    <div class="ribbon-group">
+      <div class="ribbon-buttons">
+        <button type="button" class="btn-tool text-success" id="btn-add-row" title="Inserisci riga">
+          <i class="bi bi-plus-square"></i><span>+Riga</span>
+        </button>
+        <button type="button" class="btn-tool text-danger" id="btn-del-row" title="Elimina riga">
+          <i class="bi bi-dash-square"></i><span>-Riga</span>
+        </button>
+        <button type="button" class="btn-tool text-success" id="btn-add-col" title="Inserisci colonna">
+          <i class="bi bi-plus-square-dotted"></i><span>+Col</span>
+        </button>
+        <button type="button" class="btn-tool text-danger" id="btn-del-col" title="Elimina colonna">
+          <i class="bi bi-dash-square-dotted"></i><span>-Col</span>
+        </button>
+      </div>
+      <div class="ribbon-label">Celle</div>
+    </div>
+
+    <!-- Dati & File -->
+    <div class="ribbon-group">
+      <div class="ribbon-buttons">
+        <button type="button" class="btn-tool" id="btn-sort-asc" title="Ordina colonna A-Z">
+          <i class="bi bi-sort-alpha-down"></i><span>A-Z</span>
+        </button>
+        <button type="button" class="btn-tool" id="btn-sort-desc" title="Ordina colonna Z-A">
+          <i class="bi bi-sort-alpha-up"></i><span>Z-A</span>
+        </button>
+        <button type="button" class="btn-tool" id="btn-toggle-find" title="Trova (Ctrl+F)">
+          <i class="bi bi-search"></i><span>Trova</span>
+        </button>
+        <button type="button" class="btn-tool text-danger" id="btn-clear" title="Svuota foglio">
+          <i class="bi bi-file-earmark-x"></i><span>Nuovo</span>
+        </button>
+        <label class="btn-tool mb-0 text-primary" title="Apri CSV">
+          <i class="bi bi-folder2-open"></i><span>Apri</span>
+          <input type="file" id="input-import-csv" accept=".csv,text/csv" hidden />
+        </label>
+        <button type="button" class="btn-tool text-success" id="btn-export-csv" title="Esporta CSV">
+          <i class="bi bi-download"></i><span>Salva</span>
+        </button>
+      </div>
+      <div class="ribbon-label">Dati & File</div>
+    </div>
+
+    <!-- Menu a Tendina Formule -->
+    <div class="ribbon-group border-end-0">
+      <div class="ribbon-buttons">
+        <div class="dropdown">
+          <button class="btn btn-success btn-sm fw-bold px-3 py-1 dropdown-toggle" type="button" id="btnFormuleMenu" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="fst-italic">fx</span> Formule
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow formula-menu" aria-labelledby="btnFormuleMenu">
+            <li><h6 class="dropdown-header text-success fw-bold">Matematiche & Statistiche</h6></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=SOMMA(A1:A5)"><code>=SOMMA(A1:A5)</code> <small class="text-muted">Somma intervallo</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=MEDIA(A1:A5)"><code>=MEDIA(A1:A5)</code> <small class="text-muted">Media aritmetica</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=CONTA(A1:A5)"><code>=CONTA(A1:A5)</code> <small class="text-muted">Conta numeri</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=CONTA.VALORI(A1:A5)"><code>=CONTA.VALORI(A1:A5)</code> <small class="text-muted">Conta non vuote</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=MAX(A1:A5)"><code>=MAX(A1:A5)</code> <small class="text-muted">Valore massimo</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=MIN(A1:A5)"><code>=MIN(A1:A5)</code> <small class="text-muted">Valore minimo</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=ARROTONDA(A1;2)"><code>=ARROTONDA(A1;2)</code> <small class="text-muted">Arrotonda</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=RADQ(A1)"><code>=RADQ(A1)</code> <small class="text-muted">Radice quadrata</small></button></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li><h6 class="dropdown-header text-success fw-bold">Logiche & Condizionali</h6></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula='=SE(A1>0;"Vero";"Falso")'><code>=SE(A1&gt;0;"Vero";"Falso")</code> <small class="text-muted">Condizione</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula='=SOMMA.SE(A1:A10;">5")'><code>=SOMMA.SE(A1:A10;"&gt;5")</code> <small class="text-muted">Somma se</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula='=CONTA.SE(A1:A10;">5")'><code>=CONTA.SE(A1:A10;"&gt;5")</code> <small class="text-muted">Conta se</small></button></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li><h6 class="dropdown-header text-success fw-bold">Testo & Data</h6></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula='=CONCAT(A1;" ";B1)'><code>=CONCAT(A1;" ";B1)</code> <small class="text-muted">Unisci testo</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=MAIUSC(A1)"><code>=MAIUSC(A1)</code> <small class="text-muted">Maiuscolo</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=MINUSC(A1)"><code>=MINUSC(A1)</code> <small class="text-muted">Minuscolo</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=LUNGHEZZA(A1)"><code>=LUNGHEZZA(A1)</code> <small class="text-muted">Lunghezza</small></button></li>
+            <li><button type="button" class="dropdown-item fn-item" data-formula="=OGGI()"><code>=OGGI()</code> <small class="text-muted">Data di oggi</small></button></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ribbon-label">Funzioni</div>
+    </div>
+  </section>
+
+  <!-- Barra Trova (opzionale) -->
+  <div id="find-bar" class="bg-warning-subtle border-bottom px-3 py-1 d-none align-items-center gap-2">
+    <i class="bi bi-search text-muted"></i>
+    <input type="text" id="find-input" class="form-control form-control-sm" style="max-width: 240px;" placeholder="Cerca nel foglio..." />
+    <button type="button" id="btn-find-next" class="btn btn-sm btn-success py-0 px-2">Trova successivo</button>
+    <span id="find-msg" class="small text-muted"></span>
+    <button type="button" id="btn-close-find" class="btn-close ms-auto" aria-label="Chiudi"></button>
+  </div>
+
+  <!-- 3. Barra della Formula -->
+  <div class="excel-formulabar">
+    <div id="cell-address-box" class="cell-address-box">A1</div>
+    <button type="button" id="btn-cancel-edit" class="btn-fb text-danger" title="Annulla (Esc)">✕</button>
+    <button type="button" id="btn-confirm-edit" class="btn-fb text-success" title="Conferma (Invio)">✓</button>
+    <span class="fx-badge">fx</span>
+    <input type="text" id="formula-input" class="formula-input" placeholder="Scrivi un valore o una formula (es. =SOMMA(A1:A5) oppure =SE(B2>10;&quot;OK&quot;;&quot;NO&quot;))" />
+  </div>
+
+  <!-- 4. GRIGLIA COMPLETA STILE EXCEL (50 Righe x 26 Colonne A-Z) -->
+  <div id="sheet-container" class="sheet-container">
+    <table id="sheet-table" class="sheet-table">
+      <thead id="sheet-head"></thead>
+      <tbody id="sheet-body"></tbody>
+    </table>
+  </div>
+
+  <!-- 5. Barra Inferiore di Stato -->
+  <footer class="excel-footer">
+    <div class="d-flex align-items-center gap-3">
+      <span class="sheet-tab">Foglio1</span>
+      <span class="small text-white-50 d-none d-md-inline">Clicca o trascina sulle celle • Doppio clic per modificare</span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <span id="stats-bar" class="fw-semibold">Pronto</span>
+      <button type="button" id="btn-demo" class="btn btn-sm btn-outline-light py-0 px-2" style="font-size: 0.75rem;">Carica Esempio Formule</button>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

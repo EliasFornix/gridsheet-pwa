@@ -1,0 +1,322 @@
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+  background-color: #ffffff;
+}
+
+/* 1. Topbar Verde Excel */
+.excel-topbar {
+  background-color: #107c41;
+  color: #ffffff;
+  padding: 4px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* 2. Ribbon */
+.excel-ribbon {
+  background-color: #f3f2f1;
+  border-bottom: 1px solid #d2d0ce;
+  padding: 4px 8px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.ribbon-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  border-right: 1px solid #d2d0ce;
+  padding-right: 10px;
+  flex-shrink: 0;
+}
+
+.ribbon-buttons {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 36px;
+}
+
+.ribbon-label {
+  font-size: 0.68rem;
+  color: #605e5c;
+  margin-top: 2px;
+}
+
+.btn-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  color: #201f1e;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.btn-tool i {
+  font-size: 1rem;
+  margin-bottom: 1px;
+}
+
+.btn-tool:hover {
+  background-color: #e1dfdd;
+  border-color: #c8c6c4;
+}
+
+.btn-icon {
+  padding: 3px 7px;
+  font-size: 0.85rem;
+  color: #201f1e;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.btn-icon:hover,
+.btn-icon.active {
+  background-color: #caead8;
+  border-color: #107c41;
+  color: #107c41;
+}
+
+.formula-menu {
+  max-height: 360px;
+  overflow-y: auto;
+  min-width: 280px;
+  z-index: 1050;
+}
+
+/* 3. Barra della Formula */
+.excel-formulabar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #bcbab8;
+  padding: 3px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cell-address-box {
+  min-width: 68px;
+  height: 26px;
+  line-height: 24px;
+  text-align: center;
+  font-family: Consolas, Monaco, monospace;
+  font-weight: 700;
+  font-size: 0.84rem;
+  border: 1px solid #c8c6c4;
+  border-radius: 2px;
+  background-color: #ffffff;
+  color: #323130;
+}
+
+.btn-fb {
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.btn-fb:hover {
+  background-color: #f3f2f1;
+  border-radius: 2px;
+}
+
+.fx-badge {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  color: #107c41;
+  padding: 0 4px;
+  border-right: 1px solid #e1dfdd;
+}
+
+.formula-input {
+  flex: 1;
+  height: 26px;
+  border: none;
+  outline: none;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 0.88rem;
+  padding: 0 6px;
+}
+
+/* 4. Griglia Tabellare Completa a Schermo Intero */
+.sheet-container {
+  flex: 1 1 auto;
+  width: 100%;
+  overflow: auto;
+  background-color: #ffffff;
+  position: relative;
+}
+
+.sheet-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  width: max-content;
+  user-select: none;
+}
+
+.sheet-table th,
+.sheet-table td {
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 1px solid #d4d4d4;
+  height: 26px;
+  padding: 0 5px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Intestazione angolo in alto a sinistra */
+.corner-header {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 46px;
+  min-width: 46px;
+  background-color: #f3f2f1;
+  border-right: 2px solid #bcbab8 !important;
+  border-bottom: 2px solid #bcbab8 !important;
+}
+
+/* Intestazioni Colonne A..Z */
+.col-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 105px;
+  min-width: 105px;
+  background-color: #f3f2f1;
+  border-bottom: 1px solid #bcbab8 !important;
+  text-align: center;
+  font-weight: 600;
+  color: #323130;
+}
+
+.col-header.active-header {
+  background-color: #caead8;
+  color: #107c41;
+  border-bottom: 2px solid #107c41 !important;
+}
+
+/* Intestazioni Righe 1..50 */
+.row-header {
+  position: sticky;
+  left: 0;
+  z-index: 15;
+  width: 46px;
+  min-width: 46px;
+  background-color: #f3f2f1;
+  border-right: 1px solid #bcbab8 !important;
+  text-align: center;
+  font-weight: 600;
+  color: #323130;
+}
+
+.row-header.active-header {
+  background-color: #caead8;
+  color: #107c41;
+  border-right: 2px solid #107c41 !important;
+}
+
+/* Celle della Griglia */
+.sheet-cell {
+  width: 105px;
+  min-width: 105px;
+  max-width: 105px;
+  background-color: #ffffff;
+  color: #111111;
+  cursor: cell;
+  position: relative;
+}
+
+.sheet-cell.in-range {
+  background-color: rgba(16, 124, 65, 0.12) !important;
+}
+
+.sheet-cell.selected {
+  outline: 2px solid #107c41;
+  outline-offset: -2px;
+  z-index: 5;
+}
+
+.sheet-cell.cut-cell {
+  outline: 2px dashed #107c41;
+  outline-offset: -2px;
+}
+
+.sheet-cell.num-align {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-cell.error-cell {
+  color: #d13438 !important;
+  background-color: #fde7e9 !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Editor interno alla cella */
+.cell-inline-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 0.84rem;
+  background-color: #ffffff;
+  color: #000000;
+}
+
+/* 5. Footer Excel */
+.excel-footer {
+  background-color: #107c41;
+  color: #ffffff;
+  padding: 3px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: 0.82rem;
+}
+
+.sheet-tab {
+  background-color: #ffffff;
+  color: #107c41;
+  font-weight: 700;
+  padding: 1px 10px;
+  border-radius: 3px 3px 0 0;
+}
