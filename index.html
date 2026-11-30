@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#198754" />
+  <title>Mini-Foglio di Calcolo PWA</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="d-flex flex-column vh-100 overflow-hidden bg-light">
+
+  <!-- Navbar principale -->
+  <nav class="navbar navbar-dark bg-success px-2 px-md-3 py-1 flex-shrink-0 shadow-sm">
+    <div class="container-fluid p-0 d-flex flex-wrap justify-content-between align-items-center gap-1">
+      <span class="navbar-brand mb-0 h6 d-flex align-items-center gap-2">
+        📊 Mini-Sheet PWA
+        <span id="offline-badge" class="badge bg-warning text-dark d-none">Offline</span>
+      </span>
+
+      <div class="d-flex flex-wrap align-items-center gap-1">
+        <!-- Menu a tendina Inserisci Funzione -->
+        <div class="dropdown">
+          <button class="btn btn-sm btn-light dropdown-toggle fw-semibold text-success" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            ƒx Funzioni
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow" style="max-height: 360px; overflow-y: auto; min-width: 280px;">
+            <li><h6 class="dropdown-header text-success">Matematica e Statistica</h6></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=SOMMA(A1:A5)"><code>=SOMMA(...)</code> <small class="text-muted d-block">Somma di un intervallo</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=MEDIA(A1:A5)"><code>=MEDIA(...)</code> <small class="text-muted d-block">Media aritmetica</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=CONTA(A1:A5)"><code>=CONTA(...)</code> <small class="text-muted d-block">Conta celle numeriche</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=CONTA.VALORI(A1:A5)"><code>=CONTA.VALORI(...)</code> <small class="text-muted d-block">Conta celle non vuote</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=MAX(A1:A5)"><code>=MAX(...)</code> <small class="text-muted d-block">Valore massimo</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=MIN(A1:A5)"><code>=MIN(...)</code> <small class="text-muted d-block">Valore minimo</small></button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><h6 class="dropdown-header text-success">Funzioni Condizionali</h6></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template='=SOMMA.SE(A1:A10;">5")'><code>=SOMMA.SE(...)</code> <small class="text-muted d-block">Somma con condizione</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template='=CONTA.SE(A1:A10;">5")'><code>=CONTA.SE(...)</code> <small class="text-muted d-block">Conteggio con condizione</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template='=MEDIA.SE(A1:A10;">5")'><code>=MEDIA.SE(...)</code> <small class="text-muted d-block">Media con condizione</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template='=SE(A1>0;"Sì";"No")'><code>=SE(cond;vero;falso)</code> <small class="text-muted d-block">Test logico condizionale</small></button></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><h6 class="dropdown-header text-success">Altre Funzioni Utili (Extra)</h6></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=ARROTONDA(A1;2)"><code>=ARROTONDA(num;cifre)</code> <small class="text-muted d-block">Arrotonda ai decimali</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=ASS(A1)"><code>=ASS(num)</code> <small class="text-muted d-block">Valore assoluto</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=RADQ(A1)"><code>=RADQ(num)</code> <small class="text-muted d-block">Radice quadrata</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=POTENZA(A1;2)"><code>=POTENZA(base;esp)</code> <small class="text-muted d-block">Elevamento a potenza</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template='=CONCAT(A1;" ";B1)'><code>=CONCAT(a;b)</code> <small class="text-muted d-block">Unisce più testi</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=MAIUSC(A1)"><code>=MAIUSC(testo)</code> <small class="text-muted d-block">Converte in maiuscolo</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=MINUSC(A1)"><code>=MINUSC(testo)</code> <small class="text-muted d-block">Converte in minuscolo</small></button></li>
+            <li><button class="dropdown-item fn-insert-btn" data-template="=LUNGHEZZA(A1)"><code>=LUNGHEZZA(testo)</code> <small class="text-muted d-block">Numero di caratteri</small></button></li>
+          </ul>
+        </div>
+
+        <!-- Gestione Righe e Colonne -->
+        <div class="btn-group btn-group-sm" role="group" aria-label="Gestione Righe e Colonne">
+          <button id="btn-add-row" class="btn btn-outline-light" title="Inserisci riga sopra">+Riga</button>
+          <button id="btn-del-row" class="btn btn-outline-light" title="Elimina riga corrente">-Riga</button>
+          <button id="btn-add-col" class="btn btn-outline-light" title="Inserisci colonna a sinistra">+Col</button>
+          <button id="btn-del-col" class="btn btn-outline-light" title="Elimina colonna corrente">-Col</button>
+        </div>
+
+        <!-- Import / Export / Demo / Reset -->
+        <div class="btn-group btn-group-sm" role="group" aria-label="File e Dati">
+          <button id="btn-load-demo" class="btn btn-outline-light" title="Carica foglio di esempio con formule">Demo</button>
+          <label class="btn btn-outline-light mb-0" title="Importa file CSV" style="cursor:pointer;">
+            Importa CSV <input type="file" id="input-import-csv" accept=".csv,text/csv" hidden />
+          </label>
+          <button id="btn-export-csv" class="btn btn-outline-light" title="Esporta foglio in CSV">Esporta CSV</button>
+          <button id="btn-clear" class="btn btn-outline-light" title="Cancella tutto">Nuovo</button>
+        </div>
+
+        <button id="btn-install" class="btn btn-sm btn-warning fw-semibold d-none">📲 Installa App</button>
+        <button id="btn-help" class="btn btn-sm btn-light fw-bold" title="Guida completa">?</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Barra rapida delle funzioni sopra il foglio -->
+  <div id="functions-ribbon" class="bg-light border-bottom px-2 py-1 d-flex align-items-center gap-1 overflow-x-auto flex-shrink-0">
+    <span class="small fw-semibold text-muted me-1 text-nowrap">Inserisci rapido:</span>
+    <button class="btn btn-xs btn-outline-success font-monospace fn-insert-btn" data-template="=SOMMA(A1:A5)" title="Somma intervallo">SOMMA</button>
+    <button class="btn btn-xs btn-outline-success font-monospace fn-insert-btn" data-template="=MEDIA(A1:A5)" title="Media aritmetica">MEDIA</button>
+    <button class="btn btn-xs btn-outline-success font-monospace fn-insert-btn" data-template="=CONTA(A1:A5)" title="Conta celle numeriche">CONTA</button>
+    <button class="btn btn-xs btn-outline-success font-monospace fn-insert-btn" data-template="=CONTA.VALORI(A1:A5)" title="Conta celle non vuote">CONTA.VALORI</button>
+    <button class="btn btn-xs btn-outline-success font-monospace fn-insert-btn" data-template='=SOMMA.SE(A1:A10;">5")' title="Somma condizionata">SOMMA.SE</button>
+    <button class="btn btn-xs btn-outline-success font-monospace fn-insert-btn" data-template='=CONTA.SE(A1:A10;">5")' title="Conteggio condizionato">CONTA.SE</button>
+    <button class="btn btn-xs btn-outline-success font-monospace fn-insert-btn" data-template='=MEDIA.SE(A1:A10;">5")' title="Media condizionata">MEDIA.SE</button>
+    <button class="btn btn-xs btn-outline-success font-monospace fn-insert-btn" data-template="=MAX(A1:A5)" title="Massimo">MAX</button>
+    <button class="btn btn-xs btn-outline-success font-monospace fn-insert-btn" data-template="=MIN(A1:A5)" title="Minimo">MIN</button>
+    <span class="vr mx-1"></span>
+    <button class="btn btn-xs btn-outline-primary font-monospace fn-insert-btn" data-template='=SE(A1>0;"OK";"NO")' title="Condizione SE">SE</button>
+    <button class="btn btn-xs btn-outline-primary font-monospace fn-insert-btn" data-template="=ARROTONDA(A1;2)" title="Arrotonda decimali">ARROTONDA</button>
+    <button class="btn btn-xs btn-outline-primary font-monospace fn-insert-btn" data-template="=ASS(A1)" title="Valore assoluto">ASS</button>
+    <button class="btn btn-xs btn-outline-primary font-monospace fn-insert-btn" data-template="=RADQ(A1)" title="Radice quadrata">RADQ</button>
+    <button class="btn btn-xs btn-outline-primary font-monospace fn-insert-btn" data-template="=POTENZA(A1;2)" title="Potenza">POTENZA</button>
+    <button class="btn btn-xs btn-outline-secondary font-monospace fn-insert-btn" data-template='=CONCAT(A1;" ";B1)' title="Concatena testo">CONCAT</button>
+    <button class="btn btn-xs btn-outline-secondary font-monospace fn-insert-btn" data-template="=MAIUSC(A1)" title="Testo in maiuscolo">MAIUSC</button>
+    <button class="btn btn-xs btn-outline-secondary font-monospace fn-insert-btn" data-template="=MINUSC(A1)" title="Testo in minuscolo">MINUSC</button>
+    <button class="btn btn-xs btn-outline-secondary font-monospace fn-insert-btn" data-template="=LUNGHEZZA(A1)" title="Lunghezza testo">LUNGHEZZA</button>
+  </div>
+
+  <!-- Barra della formula -->
+  <div class="bg-white border-bottom px-2 py-1 d-flex align-items-center gap-2 flex-shrink-0">
+    <span id="active-cell-label" class="badge bg-secondary font-monospace fs-6" style="min-width: 62px;">A1</span>
+    <span class="text-success fw-bold font-monospace">fx</span>
+    <input type="text" id="formula-bar" class="form-control form-control-sm font-monospace"
+           placeholder="Clicca una funzione qui sopra o scrivi una formula (es. =SOMMA(A1:A5))" />
+    <button id="btn-apply-formula" class="btn btn-sm btn-success px-2" title="Conferma formula">✓</button>
+  </div>
+
+  <!-- Viewport della griglia virtualizzata -->
+  <main id="grid-viewport" class="flex-grow-1 position-relative overflow-auto bg-white">
+    <div id="grid-spacer"></div>
+    <div id="grid-canvas" class="position-absolute top-0 start-0"></div>
+  </main>
+
+  <!-- Barra di stato -->
+  <footer class="bg-light border-top px-3 py-1 small text-muted d-flex flex-wrap justify-content-between gap-2 flex-shrink-0">
+    <span id="status-msg">Pronto (100×100 celle virtualizzate)</span>
+    <span id="quick-stats" class="font-monospace text-dark"></span>
+  </footer>
+
+  <!-- Modale Guida Funzioni -->
+  <div id="help-modal" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title">Funzioni e Scorciatoie Supportate</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+        </div>
+        <div class="modal-body small">
+          <h6 class="fw-bold">Funzioni Obbligatorie</h6>
+          <table class="table table-sm table-bordered">
+            <thead class="table-light">
+              <tr><th>Funzione</th><th>Esempio</th><th>Descrizione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>SOMMA</code></td><td><code>=SOMMA(A1:A5)</code></td><td>Somma i valori numerici nell'intervallo</td></tr>
+              <tr><td><code>MEDIA</code></td><td><code>=MEDIA(A1:A5)</code></td><td>Calcola la media aritmetica</td></tr>
+              <tr><td><code>CONTA</code></td><td><code>=CONTA(A1:A5)</code></td><td>Conta le celle contenenti numeri</td></tr>
+              <tr><td><code>CONTA.VALORI</code></td><td><code>=CONTA.VALORI(A1:A5)</code></td><td>Conta tutte le celle non vuote</td></tr>
+              <tr><td><code>SOMMA.SE</code></td><td><code>=SOMMA.SE(A1:A10;">5")</code></td><td>Somma condizionata (anche a 3 argomenti: intervallo;criterio;int_somma)</td></tr>
+              <tr><td><code>CONTA.SE</code></td><td><code>=CONTA.SE(A1:A10;">5")</code></td><td>Conteggio condizionato</td></tr>
+              <tr><td><code>MEDIA.SE</code></td><td><code>=MEDIA.SE(A1:A10;">5")</code></td><td>Media condizionata (anche a 3 argomenti)</td></tr>
+              <tr><td><code>MAX</code> / <code>MIN</code></td><td><code>=MAX(A1:A5)</code></td><td>Valore massimo e minimo</td></tr>
+            </tbody>
+          </table>
+          <h6 class="fw-bold mt-3">Funzioni Extra (Bonus)</h6>
+          <table class="table table-sm table-bordered">
+            <thead class="table-light">
+              <tr><th>Funzione</th><th>Esempio</th><th>Descrizione</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>SE</code></td><td><code>=SE(A1>=6;"Promosso";"Debito")</code></td><td>Test logico condizionale</td></tr>
+              <tr><td><code>ARROTONDA</code></td><td><code>=ARROTONDA(A1/3;2)</code></td><td>Arrotonda a N cifre decimali</td></tr>
+              <tr><td><code>ASS</code></td><td><code>=ASS(A1-B1)</code></td><td>Valore assoluto</td></tr>
+              <tr><td><code>RADQ</code></td><td><code>=RADQ(A1)</code></td><td>Radice quadrata</td></tr>
+              <tr><td><code>POTENZA</code></td><td><code>=POTENZA(A1;2)</code></td><td>Elevamento a potenza</td></tr>
+              <tr><td><code>CONCAT</code></td><td><code>=CONCAT(A1;" ";B1)</code></td><td>Concatena più stringhe o celle</td></tr>
+              <tr><td><code>MAIUSC</code> / <code>MINUSC</code></td><td><code>=MAIUSC(A1)</code></td><td>Converte testo in maiuscolo o minuscolo</td></tr>
+              <tr><td><code>LUNGHEZZA</code></td><td><code>=LUNGHEZZA(A1)</code></td><td>Restituisce il numero di caratteri</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

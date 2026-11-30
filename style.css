@@ -1,0 +1,130 @@
+:root {
+  --cell-width: 100px;
+  --cell-height: 28px;
+  --header-width: 50px;
+  --header-height: 28px;
+  --border-color: #dee2e6;
+  --active-color: #198754;
+}
+
+.btn-xs {
+  padding: 0.15rem 0.45rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  border-radius: 0.25rem;
+  white-space: nowrap;
+}
+
+#functions-ribbon::-webkit-scrollbar {
+  height: 4px;
+}
+
+#functions-ribbon::-webkit-scrollbar-thumb {
+  background: #ced4da;
+  border-radius: 4px;
+}
+
+#grid-viewport {
+  user-select: none;
+  contain: strict;
+  outline: none;
+}
+
+.grid-header-corner,
+.grid-col-header,
+.grid-row-header,
+.grid-cell {
+  position: absolute;
+  box-sizing: border-box;
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  height: var(--cell-height);
+  line-height: calc(var(--cell-height) - 2px);
+  font-size: 0.85rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.grid-header-corner {
+  width: var(--header-width);
+  height: var(--header-height);
+  background-color: #e9ecef;
+  z-index: 30;
+}
+
+.grid-col-header {
+  width: var(--cell-width);
+  height: var(--header-height);
+  background-color: #f8f9fa;
+  text-align: center;
+  font-weight: 600;
+  color: #495057;
+  z-index: 20;
+}
+
+.grid-row-header {
+  width: var(--header-width);
+  background-color: #f8f9fa;
+  text-align: center;
+  font-weight: 600;
+  color: #495057;
+  z-index: 20;
+}
+
+.grid-col-header.highlighted,
+.grid-row-header.highlighted {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.grid-cell {
+  width: var(--cell-width);
+  padding: 0 6px;
+  background-color: #fff;
+  cursor: cell;
+  z-index: 10;
+}
+
+.grid-cell.in-active-crosshair {
+  background-color: #f4fbf7;
+}
+
+.grid-cell.selected {
+  outline: 2px solid var(--active-color);
+  outline-offset: -2px;
+  background-color: #fff;
+  z-index: 15;
+}
+
+.grid-cell.align-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-cell.cell-error {
+  color: #dc3545;
+  font-weight: 600;
+  background-color: #fff5f5;
+  text-align: center;
+}
+
+#inline-editor {
+  position: absolute;
+  z-index: 25;
+  width: var(--cell-width);
+  height: var(--cell-height);
+  border: 2px solid var(--active-color);
+  padding: 0 5px;
+  font-size: 0.85rem;
+  font-family: monospace;
+  outline: none;
+  background: #fff;
+}
+
+@media (max-width: 576px) {
+  :root {
+    --cell-width: 85px;
+    --header-width: 40px;
+  }
+}
